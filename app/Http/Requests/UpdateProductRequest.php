@@ -34,7 +34,7 @@ class UpdateProductRequest extends FormRequest
 
             'low_stock_threshold' => ['nullable', 'integer', 'min:0'],
 
-            'status' => ['sometimes', 'in:active,inactive,archived'],
+            'status' => ['sometimes', 'in:active,inactive,discontinued'],
         ];
     }
 }

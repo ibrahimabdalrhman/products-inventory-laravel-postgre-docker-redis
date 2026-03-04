@@ -6,30 +6,23 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdjustStockRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
-use App\Models\Product;
 use App\Services\ProductService;
 use App\Traits\ApiHelperTrait;
 use App\Transformers\PaginationCollection;
 use App\Transformers\ProductResource;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     use ApiHelperTrait;
-    private ProductService $productService;
 
+    public function __construct(
+        private readonly ProductService $productService
+    ) {}
 
-    public function __construct(ProductService $productService)
-    {
-        $this->productService = $productService;
-    }
-
-
-    /**
-     * Display a listing of the resource.
-     */
-
-    public function index()
+    # List all products with cursor pagination
+    public function index(): JsonResponse
     {
         $products = $this->productService->getAll();
 
@@ -39,48 +32,48 @@ class ProductController extends Controller
         );
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreProductRequest $request)
+    # Create a new product
+    public function store(StoreProductRequest $request): JsonResponse
     {
         $product = $this->productService->create($request->validated());
-        return $this->returnJson(new ProductResource($product));
+
+        return $this->returnJson(
+            new ProductResource($product),
+            'Product created successfully',
+            true,
+            201
+        );
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    # Get a single product by ID
+    public function show(string $id): JsonResponse
     {
         $product = $this->productService->show($id);
+
         return $this->returnJson(new ProductResource($product));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateProductRequest $request, string $id)
+    # Update a product
+    public function update(UpdateProductRequest $request, string $id): JsonResponse
     {
         $updatedProduct = $this->productService->update($id, $request->validated());
+
         return $this->returnJson(new ProductResource($updatedProduct));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    # Soft delete a product
+    public function destroy(string $id): JsonResponse
     {
-        $product = $this->productService->delete($id);
-        return $this->returnJson(new ProductResource($product));
+        $this->productService->delete($id);
+
+        return $this->returnSuccess('Product deleted successfully');
     }
 
-    public function adjustStock(AdjustStockRequest $request, string $id)
+    # Adjust stock (increment/decrement)
+    public function adjustStock(AdjustStockRequest $request, string $id): JsonResponse
     {
-        $product = Product::findOrFail($id);
-
         $updatedProduct = $this->productService->adjustStock(
-            $product,
+            $id,
             $request->type,
             $request->quantity
         );
@@ -91,10 +84,11 @@ class ProductController extends Controller
         );
     }
 
-    public function lowStock(Request $request)
+    # List products below their low stock threshold
+    public function lowStock(Request $request): JsonResponse
     {
         $products = $this->productService->getLowStock(
-            $request->limit ?? 10
+            $request->integer('limit', 10)
         );
 
         return $this->returnAllDataJson(

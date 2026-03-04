@@ -20,7 +20,7 @@ class StoreProductRequest extends FormRequest
             'price' => ['required', 'numeric', 'min:0'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['nullable', 'integer', 'min:0'],
-            'status' => ['nullable', 'in:active,inactive,archived'],
+            'status' => ['nullable', 'in:active,inactive,discontinued'],
         ];
     }
 }

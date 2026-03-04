@@ -8,7 +8,7 @@ namespace App\Enums;
 enum CacheKey: string
 {
     case PRODUCT_LIST     = 'products:list';
-    case PRODUCT_DsETAIL   = 'products:detail:{id}';
+    case PRODUCT_DETAIL   = 'products:detail:{id}';
     case LOW_STOCK_LIST   = 'products:low_stock';
 
     

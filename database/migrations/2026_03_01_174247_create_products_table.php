@@ -25,7 +25,7 @@ return new class extends Migration
             $table->integer('stock_quantity');
             $table->integer('low_stock_threshold')->default(10);
 
-            $table->enum('status', ['active', 'inactive', 'archived'])
+            $table->enum('status', ['active', 'inactive', 'discontinued'])
                 ->default('active');
 
             $table->index('status');

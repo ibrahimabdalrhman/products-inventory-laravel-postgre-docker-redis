@@ -30,7 +30,7 @@ class ProductSeeder extends Seeder
 
                 'low_stock_threshold' => 10,
 
-                'status' => collect(['active', 'inactive', 'archived'])->random(),
+                'status' => collect(['active', 'inactive', 'discontinued'])->random(),
             ]);
         }
     }
